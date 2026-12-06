@@ -203,13 +203,19 @@ terminal. The code is not in this repository yet — it lands with the first rel
 The examples read `alienazi.syx`, a DX7II All Data dump with 32 performances and
 64 voice slots, 60 of them programmed.
 
-**Get the example bank.** [The Bank 01 download page](https://solyaris.altervista.org/mesmerism.html#free)
-explains how to request a free product key by email. You can download the encrypted
-[alienazi.zip](https://solyaris.altervista.org/dx7iipatches/alienazi.zip) before or after
-receiving the key. Both the bank and the key are free of charge. The key unlocks
-only the ZIP; it is not needed to install or run `dxconvey`. The bank is distributed
-separately under its own patch license, which does not allow redistribution. The
-software's [MIT license](LICENSE) does not apply to the bank.
+> [!NOTE]
+> **Use the example bank or bring your own.** I used my `alienazi` bank (Bank 01)
+> to produce the outputs below. The bank is free of charge and comes in an encrypted
+> archive (`alienazi.zip`). I send the product key by email on request, also free
+> of charge. See [where to get the example files](https://solyaris.altervista.org/dxconvey.html#questions)
+> on the project website. The key only opens the archive; it is not required by
+> `dxconvey`. The bank has its own patch license and is not covered by the software's
+> [MIT license](LICENSE).
+>
+> You do not need `alienazi` to try the tool. Once the code is released, you can run
+> `dxconvey show YOUR_FILE.syx` on your own dump or a publicly available DX7 or DX7II
+> SysEx bank or voice. To try the performance examples, choose a DX7II All Data dump
+> that contains performance data. The output will describe your file, not Bank 01.
 
 **A figure is drawn so that it reads on a page.** The tool's default alphabet for a
 curve is the Braille patterns (`U+2800`–`U+28FF`, a 2×4 dot grid per character cell), the
