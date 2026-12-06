@@ -1,6 +1,6 @@
 # dxconvey
 
-**Read DX7II SysEx, port DX7II voices to the DX7, and report what the porting cannot carry.**
+**Analyse Yamaha DX7 and DX7II patches. Convert DX7II voices to DX7 when you need to.**
 
 > [!WARNING]
 > **COMING SOON — there is no source code in this repository yet**
@@ -15,28 +15,39 @@
 
 ## What the project is
 
-`dxconvey` is a command-line tool for Yamaha DX7II and DX7 voice files. It reads a
-DX7II SysEx dump — an All-Data dump, a bank, a single voice — and it ports DX7II voices
-to the DX7.
+A patch file stores the settings that make a sound, not the sound itself. `dxconvey`
+turns those settings into a readable report: how a patch is built, how it responds
+when you play, and what the file cannot tell you. You can use it without converting
+anything.
 
-The DX7 voice is the common point between the two instruments: the project makes the
-formats and their differences understandable, and it does not hide a porting behind a
-file conversion. What that means in practice is in the next section — it is the reason
-the tool exists, and the reason the conversion prints a register.
+It reads DX7-format single voices and banks, and goes further into DX7II All Data
+dumps to show how performances use their voices and what settings they add. The
+shared six-operator voice structure also connects the TX802 to this family; that
+does not imply support for complete TX802 system dumps.
+
+The project began as a DX7II-to-DX7 converter. Decoding the dumps led to a more
+useful first question: *what makes this patch behave the way it does?* Start with
+[one complete voice report, with diagrams](#the-envelopes-of-that-voice-drawn), or
+[see how verbs, kinds and options fit together](#the-command-line-in-three-layers).
 
 ## What the tool is for
 
-`dxconvey` is not a "save as DX7" that quietly leaves half a voice behind, and it does
-not promise that the result sounds the same on both instruments. It does two things,
-and the order matters:
+**Read and understand a patch.** `show` inventories a SysEx dump and lets you read
+an individual voice or performance. The voice report shows the operator routing,
+envelopes, and how settings such as velocity sensitivity shape the response. The
+sound-type and behaviour reports use 17 sound tags and 14 behaviour axes: they can
+suggest a sound family, explain how the patch is programmed to change over time,
+and distinguish a tag based on the patch name from one supported by its settings.
+The reports are deterministic: they interpret stored parameters, not recorded audio.
+Use `instrument` to look up how the synth works without a dump, or `search` to find
+voices across the files you give it.
 
-- **it reads a DX7II SysEx file** — an All-Data dump, a bank, a single voice — and says
-  what the file holds, what each voice is made of, and how that voice behaves;
-- **it ports a DX7II voice to the DX7**, mapping as much of it as the DX7 voice format
-  can hold, and **registering**, voice by voice, what it could not carry.
+### When you need a DX7 export
 
-The porting is a translation with three outcomes, and the tool keeps them apart rather
-than merging them into "converted":
+`convert` maps DX7II voices to the DX7 and writes a register of what the format can
+carry. It does not promise that the result sounds the same on both instruments.
+The porting is a translation with three outcomes, and the tool keeps them apart
+rather than merging them into "converted":
 
 | what can happen to a DX7II parameter | which ones | how it is treated |
 | --- | --- | --- |
@@ -49,7 +60,7 @@ So the claim is not *lossless*, and it is not even *declared against silent*: it
 written down and citable, with the residue in writing. The result is not a verified
 acoustic copy of the DX7II voice, and the register says so in its own words.
 
-Two equations hold the whole of it, and the rest of this page is their consequence:
+Two equations show where those limits come from:
 
 ```text
 DX7II bank voice  = 128-byte DX7 voice record + 35-byte packed AMEM supplement
@@ -188,13 +199,17 @@ the reference (help, the generated documents and the tool itself)
 ## What it prints
 
 Every run below is real: the command line, then what `dxconvey` wrote, copied from a
-terminal. The code is not in this repository yet — it lands with the first release — but
-the numbers are not a mock-up: they are the tool reading one dump, `alienazi.syx`, the
-DX7II All-Data of the package published here
-([alienazi.zip](https://solyaris.altervista.org/dx7iipatches/alienazi.zip)): 64 voices,
-32 performances, and 60 programmed voices among the 64 voice slots. That is the same bank
-the downloadable package was built from, so every answer below is about a file the
-reader can hold.
+terminal. The code is not in this repository yet — it lands with the first release.
+The examples read `alienazi.syx`, a DX7II All Data dump with 32 performances and
+64 voice slots, 60 of them programmed.
+
+**Get the example bank.** [The Bank 01 download page](https://solyaris.altervista.org/mesmerism.html#free)
+explains how to request a free product key by email. You can download the encrypted
+[alienazi.zip](https://solyaris.altervista.org/dx7iipatches/alienazi.zip) before or after
+receiving the key. Both the bank and the key are free of charge. The key unlocks
+only the ZIP; it is not needed to install or run `dxconvey`. The bank is distributed
+separately under its own patch license, which does not allow redistribution. The
+software's [MIT license](LICENSE) does not apply to the bank.
 
 **A figure is drawn so that it reads on a page.** The tool's default alphabet for a
 curve is the Braille patterns (`U+2800`–`U+28FF`, a 2×4 dot grid per character cell), the
@@ -935,14 +950,16 @@ therefore ends with a register beside the bank it wrote: one line per voice, say
 what was remapped into the 128 bytes of a DX7 voice, what was declared and lost, and
 what the result does not claim to be.
 
-An earlier conversion example is available [as a downloadable package](https://solyaris.altervista.org/dx7iipatches/alienazi.zip)
-— the bank the runs above read. That package predates the current project name and its
-internal credit uses an earlier working name. For instrument and patch information, see
-the [DX7 collection page](https://solyaris.altervista.org/dx7.html).
+The [example bank package](#what-it-prints) includes an earlier DX7 export of the
+same dump the commands above read. That export predates the current project name
+and its internal credit uses an earlier working name. For instrument and patch
+information, see the [DX7 collection page](https://solyaris.altervista.org/dx7.html).
 
 ## Project principles
 
-- **Explain the result:** report the choices of a porting and what it costs,
+- **Explain the patch:** connect the stored settings to how the patch is built and
+  how it is programmed to respond, without claiming to have heard it.
+- **Explain the export:** report the choices of a porting and what it costs,
   voice by voice, instead of leaving the loss to be discovered on the instrument.
 - **Trace claims:** base format descriptions on Yamaha documentation and on
   inspected data, and write down the rule when a value has to be rescaled.
@@ -960,9 +977,9 @@ tool prints, and it holds no code yet. The source code lands with the **first pu
 release, by December 2026**. The sample
 package linked above is an earlier conversion example, not a source code release.
 
-What the first release carries is the reading of DX7II dumps, the porting to the DX7
-with its register, and the reference sheets of the instrument; the natural-language
-interface named `converse` is a later goal, not part of it.
+The first release covers DX7 and DX7II patch analysis, instrument reference sheets,
+DX7 export with a loss register, and setup recipes for Dexed and OPS7. The
+natural-language interface named `converse` is a later goal, not part of it.
 
 The public repository is licensed under [MIT](LICENSE). That license applies to
 the project software, not to separately published sound files.
@@ -991,9 +1008,8 @@ the shape of the command line:
   is a verb that makes variations of one voice around its own behaviour and names what it
   changed, so the result is a patch to audition, not a lottery.
 
-Nothing here carries a date. What the first release brings is written above: the reading of
-DX7II dumps, the porting with its register, the reference sheets of the instrument, and the
-recipes for the two targets.
+These roadmap items have no release date. See [Status and release](#status-and-release)
+for the first release scope.
 
 ## The questions a DX7 owner asks
 
