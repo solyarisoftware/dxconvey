@@ -30,6 +30,73 @@ useful first question: *what makes this patch behave the way it does?* Start wit
 [one complete voice report, with diagrams](#the-envelopes-of-that-voice-drawn), or
 [see how verbs, kinds and options fit together](#the-command-line-in-three-layers).
 
+## What it reads and what it writes
+
+Reading is the larger half. Every verb but `convert` reports on a dump and writes
+nothing, and a DX7 bank is a dump like any other: `show`, `search` and `instrument`
+read it exactly as they read a DX7II All Data dump, and `show portability` says what a
+DX7 voice file keeps, changes or cannot carry of each voice without writing a byte.
+The conversion is one verb, not the tool.
+
+Here is the perimeter as the tool states it. The command takes no file, and the answer
+is the same for every dump:
+
+```console
+$ dxconvey about formats
+what it reads and what it writes
+
+  One input is one .syx file: a stream of Yamaha SysEx messages, as a librarian saves it.  What
+  matters is not the extension but the blocks inside, and the two commands that take a folder read
+  the files in it one by one.
+
+  file                          machine                  holds                          the tool
+  ──────────────────────────────────────────────────────────────────────────────────────────────
+  a single voice                DX7, DX7II               VCED                           reads
+  a single voice                DX7II                    VCED + ACED                    reads
+  a bank, a ROM cartridge       DX7                      VMEM, one or more              reads
+  a bank                        DX7II                    VMEM + AMEM                    reads
+  an All-Data dump              DX7II                    2 × (AMEM + VMEM) + PMEM       reads
+  a performance                 DX7II                    PMEM, PCED                     reads
+  the instrument memory         DX7II                    SYS, MTE/MTMEM/MTC, FKSE/FKSC  lists
+  a folder of dumps             any                      —                              a list
+  a TX7 performance             TX7, TX816               0x01, 0x02                     refused
+  a 4-operator voice            4-operator               0x03, 0x04                     refused
+  a performance, a voice block  TX802, DX11, TX81Z, V50  its LM block                   refused
+  a .mid, a .rpp, a zip         —                        —                              not a dump
+
+  `machine` is the machine of the shape and not a claim about who wrote the file: a bank without a
+  supplement has the same structure from a DX7 and from a DX7II cartridge written in DX7 mode
+  (docs/instrument/sysex-files.md §3).
+
+  `reads` is `show`, `search` and `convert`; `lists` is `show micro-tuning`, `show key-scaling` and
+  `show system`, and the instrument-level blocks are never converted; `a list` is what `show counts`
+  and `search` take, one row per file; `refused` is a file of another machine of the family, which
+  the tool names and does not read (exit 1), so it never prints a report of zeros; `not a dump` is a
+  file whose bytes are not SysEx at all, and the parser says where it stopped.
+
+  command                          machine  writes                            as
+  ──────────────────────────────────────────────────────────────────────────────
+  convert, convert banks           DX7      1 or 2 banks of 32 voices         VMEM, 4,104 B
+  convert package                  DX7      the same, in a tree to hand over  VMEM + reports
+  convert voices                   DX7      one file per voice                VCED, 163 B
+  convert performances             DX7      one folder per performance        VCED files
+  convert --function-params sysex  DX7      the fourteen function settings    parameter change
+
+  Everything `convert` writes is a DX7 file: no command writes a DX7II block (AMEM, PMEM, SYS, MTE,
+  MTMEM, MTC, FKSE, FKSC) and no command turns a DX7 voice into a DX7II one.  A voice file is 163 B,
+  and 220 B when the source carried a supplement and the ACED travels beside the converted voice.
+
+  A source that carries no DX7II supplement has nothing to convert, so `banks` refuses it rather
+  than rewriting it byte for byte; `--bank-id N` still numbers it for a card, `voices` still splits
+  it into one file per voice, and `package` still builds its tree.  The four classes of file, and
+  what the tool does with each, are docs/instrument/sysex-files.md §4 and §7.
+```
+
+The sheet says what the tool reads and what it writes; what it cannot say is what a
+conversion costs. That is the register of every run — one line per setting a DX7 voice
+file cannot hold — and `show portability FILE` answers the same question about a dump
+without writing anything.
+
 ## What the tool is for
 
 **Read and understand a patch.** `show` inventories a SysEx dump and lets you read
@@ -188,7 +255,8 @@ a search over many dumps (takes a list)
 
 the reference (help, the generated documents and the tool itself)
 ├─ help             the help of the tool, of one command, or the map of all of them
-├─ about            who wrote this tool, where it lives, and how to support it
+├─ about            who wrote this tool, where it lives, how to support it, and what it reads
+│  └─ formats       what it reads and what it writes
 └─ docs             print a generated reference document (markdown, to stdout)
    ├─ cli           the whole command line (docs/tool/cli.md)
    ├─ algorithms    the 32 algorithms (docs/instrument/dx7-algorithms.md)
@@ -326,15 +394,16 @@ timing     key up one second after the slowest carrier reaches its sustain
            not applied
            note-on to silence
 
-           ─ key held · ╌ release · ↓ key-up · ┤ silence · ∞ no silence
+           ↑ note-on · ↓ note-off
+           ─ key held · ╌ release · ┤ silence · ∞ no silence
            intervals, not amplitude; times on the right are from note-on
            positions rounded to the nearest cell
 
-carriers   C4 · key up 2.66 s
+carriers   C4 · simulated note-off at 2.66 s
            0       1       2       3       4       5 s
            ├───────┼───────┼───────┼───────┼───────┤
-       OP1 ─────────────────────↓╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌∞  does not reach silence
-       OP4 ─────────────┤                             1.66 s
+       OP1 ↑────────────────────↓╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌∞  does not reach silence
+       OP4 ↑────────────┤                             1.66 s
 
 envelopes  R = rates 0-99 (0 = slowest) · L = levels 0-99 (0 = silence)
 op   role          ratio  det  level vel  R1 R2 R3 R4    L1 L2 L3 L4  RS
@@ -528,15 +597,16 @@ timing     key up one second after the slowest carrier reaches its sustain
            not applied
            note-on to silence
 
-           ─ key held · ╌ release · ↓ key-up · ┤ silence · ∞ no silence
+           ↑ note-on · ↓ note-off
+           ─ key held · ╌ release · ┤ silence · ∞ no silence
            intervals, not amplitude; times on the right are from note-on
            positions rounded to the nearest cell
 
-carriers   C4 · key up 2.66 s
+carriers   C4 · simulated note-off at 2.66 s
            0       1       2       3       4       5 s
            ├───────┼───────┼───────┼───────┼───────┤
-       OP1 ─────────────────────↓╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌∞  does not reach silence
-       OP4 ─────────────┤                             1.66 s
+       OP1 ↑────────────────────↓╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌∞  does not reach silence
+       OP4 ↑────────────┤                             1.66 s
 
 envelopes  R = rates 0-99 (0 = slowest) · L = levels 0-99 (0 = silence)
 op   role          ratio  det  level vel  R1 R2 R3 R4    L1 L2 L3 L4  RS
@@ -702,23 +772,24 @@ timing     each voice's key comes up one second after its slowest carrier
            velocity/controller offsets not applied
            note-on to silence · same scale for A and B
 
-           ─ key held · ╌ release · ↓ key-up · ┤ silence · ∞ no silence
+           ↑ note-on · ↓ note-off
+           ─ key held · ╌ release · ┤ silence · ∞ no silence
            intervals, not amplitude; times on the right are from note-on
            positions rounded to the nearest cell
 
-timing A   C3 · key up 48.78 s
+timing A   C3 · simulated note-off at 48.78 s
            0       10      20      30      40     50 s
            ├───────┼───────┼───────┼───────┼───────┤
-       OP1 ───────────────────────────────────────↓∞  does not reach silence
-       OP3 ───────────────────────────────────────↓∞  does not reach silence
-       OP5 ───────────────────────────────────────↓∞  does not reach silence
+       OP1 ↑──────────────────────────────────────↓∞  does not reach silence
+       OP3 ↑──────────────────────────────────────↓∞  does not reach silence
+       OP5 ↑──────────────────────────────────────↓∞  does not reach silence
 
-timing B   C5 · key up 48.78 s
+timing B   C5 · simulated note-off at 48.78 s
            0       10      20      30      40     50 s
            ├───────┼───────┼───────┼───────┼───────┤
-       OP1 ───────────────────────────────────────↓∞  does not reach silence
-       OP3 ───────────────────────────────────────↓∞  does not reach silence
-       OP5 ───────────────────────────────────────↓∞  does not reach silence
+       OP1 ↑──────────────────────────────────────↓∞  does not reach silence
+       OP3 ↑──────────────────────────────────────↓∞  does not reach silence
+       OP5 ↑──────────────────────────────────────↓∞  does not reach silence
 
 settings   balance +0 · split C4 · shift +0/+0
 volume     total 99
@@ -843,12 +914,14 @@ alienazi_1-32 — DX7 bank 1 of 2
   scaling and the performance layer are not exported at all. The result is
   not a verified acoustic copy of the DX7II voice.
 
-- DX7 function parameters
+- Before you play
   A DX7 keeps one set of function parameters for the whole instrument, while
-  a DX7II keeps them per voice. Controller proposals require configuration
-  separately from the voice data; emulator instances need target-specific
-  settings. Numeric preservation does not establish acoustic equivalence. No
-  parameter change file is written: the values are recorded here, not sent.
+  a DX7II keeps them per voice. Loading a voice does not restore these
+  settings: check them when switching sounds. Controller proposals require
+  configuration separately from the voice data; emulator instances need
+  target-specific settings. Numeric preservation does not establish acoustic
+  equivalence. No parameter change file is written: the values are recorded
+  here, not sent.
 ```
 
 ### A reference sheet, and no file needed
