@@ -32,11 +32,11 @@ useful first question: *what makes this patch behave the way it does?* Start wit
 
 ## What it reads and what it writes
 
-Reading is the larger half. Every verb but `convert` reports on a dump and writes
-nothing, and a DX7 bank is a dump like any other: `show`, `search` and `instrument`
-read it exactly as they read a DX7II All Data dump, and `show portability` says what a
-DX7 voice file keeps, changes or cannot carry of each voice without writing a byte.
-The conversion is one verb, not the tool.
+Reading is the larger half. Every verb but `convert` is read-only: it reports on a
+dump, or on the machine with no dump at all, and writes nothing. A DX7 bank is a dump
+like any other: `show` and `search` read it exactly as they read a DX7II All Data dump,
+and `show portability` says what a DX7 voice file keeps, changes or cannot carry of each
+voice without writing a byte. The conversion is one verb, not the tool.
 
 Here is the perimeter as the tool states it. The command takes no file, and the answer
 is the same for every dump:
