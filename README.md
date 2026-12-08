@@ -203,7 +203,7 @@ a dump (takes one .syx file)
    ├─ portability   what a DX7 voice file keeps, changes or cannot carry from each voice
    ├─ performance   one line per performance: slot, name, key mode, the two voices, detune, balance
                     and note shift
-   ├─ sysex         the SysEx messages of one dump: one box per message, with offsets
+   ├─ sysex         the SysEx messages of one dump: one row per message, with offsets
    ├─ counts        one count per dump, for a list of them: how much a set of banks holds
    ├─ micro-tuning  list the records of micro-tuning in a dump
    ├─ key-scaling   list the records of key-scaling in a dump
@@ -315,39 +315,30 @@ alienazi.syx  --  12,128 bytes
   tuning           5 leave equal temperament
 ```
 
-### The dump, as it is laid out
+### The dump, message by message
 
-Every SysEx message of the file is a box: the block's own name, its size, and the
-offset where it starts.
+The table lists the messages in file order: where each starts, how many bytes it
+takes on the wire, and what it carries. The two voice-bank halves and the
+performance bank are labelled separately.
 
 ```console
 $ dxconvey show sysex alienazi.syx
   alienazi.syx  ·  12,128 bytes  ·  DX7II All-Data dump
 
-  ┌─────────────────────────┬─────────────────────────┬────────────┐
-  │ DATA-CHG                │ AMEM                    │ VMEM       │
-  │ the device and the type │ 32 Voice Effect records │ 32 voices  │
-  │ 7 B                     │ 1,128 B                 │ 4,104 B    │
-  │ 19 4D 00                │ 32 × 35 B               │ 32 × 128 B │
-  └─────────────────────────┴─────────────────────────┴────────────┘
-   @0                        @7                        @1,135
+  Offset   Message    On wire   Contents
+  ──────   ────────   ───────   ─────────────────────────────────────
+  Voice bank · half 1
+       0   DATA-CHG       7 B   Parameter change: 19 4D 00
+       7   AMEM       1,128 B   32 Voice Effect records × 35 B
+   1,135   VMEM       4,104 B   32 voices × 128 B
 
-  ┌─────────────────────────┬─────────────────────────┬────────────┐
-  │ DATA-CHG                │ AMEM                    │ VMEM       │
-  │ the device and the type │ 32 Voice Effect records │ 32 voices  │
-  │ 7 B                     │ 1,128 B                 │ 4,104 B    │
-  │ 19 4D 01                │ 32 × 35 B               │ 32 × 128 B │
-  └─────────────────────────┴─────────────────────────┴────────────┘
-   @5,239                    @5,246                    @6,374
+  Voice bank · half 2
+   5,239   DATA-CHG       7 B   Parameter change: 19 4D 01
+   5,246   AMEM       1,128 B   32 Voice Effect records × 35 B
+   6,374   VMEM       4,104 B   32 voices × 128 B
 
-  ┌──────────────────┐
-  │ PMEM             │
-  │ 32 performances  │
-  │ 1,650 B          │
-  │ 32 × 51 B + name │
-  └──────────────────┘
-   @10,478
-  (AMEM and VMEM of a half pair slot by slot: `instrument memory map`)
+  Performance bank
+  10,478   PMEM       1,650 B   32 performances × 51 B + 10 B LM name
 ```
 
 ### A voice, in full
