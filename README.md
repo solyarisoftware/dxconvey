@@ -282,7 +282,7 @@ The examples read `alienazi.syx`, a DX7II All Data dump with 32 performances and
 > of charge. See [where to get the example files](https://solyaris.altervista.org/dxconvey.html#questions)
 > on the project website. The key only opens the archive; it is not required by
 > `dxconvey`. The bank has its own patch license and is not covered by the software's
-> [MIT license](LICENSE).
+> [MIT license](LICENSE.md).
 >
 > You do not need `alienazi` to try the tool. Once the code is released, you can run
 > `dxconvey show YOUR_FILE.syx` on your own dump or a publicly available DX7 or DX7II
@@ -1065,7 +1065,7 @@ The sample package linked above is an earlier conversion example, not a source
 code release. The natural-language interface `converse` and the ideas under
 [What comes next](#what-comes-next) are outside the scope of 0.1.
 
-The public repository is licensed under [MIT](LICENSE). That license applies to
+The public repository is licensed under [MIT](LICENSE.md). That license applies to
 the project software, not to separately published sound files.
 
 ## What comes next
