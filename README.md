@@ -42,12 +42,9 @@ like any other: `show` and `search` read it exactly as they read a DX7II All Dat
 and `show portability` says what a DX7 voice file keeps, changes or cannot carry of each
 voice without writing a byte. The conversion is one verb, not the tool.
 
-Here is the perimeter as the tool states it. The command takes no file, and the answer
-is the same for every dump:
+The following tables summarise the input and output formats.
 
-```console
-$ dxconvey about formats
-what it reads and what it writes
+```text
 
   One input is one .syx file: a stream of Yamaha SysEx messages, as a librarian saves it.  What
   matters is not the extension but the blocks inside, and the two commands that take a folder read
@@ -82,18 +79,19 @@ what it reads and what it writes
   ──────────────────────────────────────────────────────────────────────────────
   convert, convert banks           DX7      1 or 2 banks of 32 voices         VMEM, 4,104 B
   convert package                  DX7      the same, in a tree to hand over  VMEM + reports
-  convert voices                   DX7      one file per voice                VCED, 163 B
+  convert voices                   DX7      individual voices                 VCED or VCED + ACED
   convert performances             DX7      one folder per performance        VCED files
   convert --function-params sysex  DX7      the fourteen function settings    parameter change
 
-  Everything `convert` writes is a DX7 file: no command writes a DX7II block (AMEM, PMEM, SYS, MTE,
-  MTMEM, MTC, FKSE, FKSC) and no command turns a DX7 voice into a DX7II one.  A voice file is 163 B,
-  and 220 B when the source carried a supplement and the ACED travels beside the converted voice.
+  A DX7 voice message is 163 B. If an individual export also carries the DX7II supplement
+  (ACED), the pair occupies 220 B. The supplement is separate from the DX7 voice data.
+  The tool does not turn a DX7 voice into a DX7II voice.
 
-  A source that carries no DX7II supplement has nothing to convert, so `banks` refuses it rather
-  than rewriting it byte for byte; `--bank-id N` still numbers it for a card, `voices` still splits
-  it into one file per voice, and `package` still builds its tree.  The four classes of file, and
-  what the tool does with each, are docs/instrument/sysex-files.md §4 and §7.
+  For a complete DX7 bank without a DX7II supplement, `banks` exports the voice data unchanged
+  and writes a register. Missing settings are unknown, not confirmed losses. `--bank-id N` numbers
+  the bank for a card, `voices` exports individual voices and `package` builds a folder tree.
+  For the four file classes and how the tool handles them, see docs/instrument/sysex-files.md
+  §4 and §7.
 ```
 
 The sheet says what the tool reads and what it writes; what it cannot say is what a
@@ -259,8 +257,7 @@ a search over many dumps (takes a list)
 
 the reference (help, the generated documents and the tool itself)
 ├─ help             the help of the tool, of one command, or the map of all of them
-├─ about            who wrote this tool, where it lives, how to support it, and what it reads
-│  └─ formats       what it reads and what it writes
+├─ about            who wrote this tool, where it lives, and how to support it
 └─ docs             print a generated reference document (markdown, to stdout)
    ├─ cli           the whole command line (docs/tool/cli.md)
    ├─ algorithms    the 32 algorithms (docs/instrument/dx7-algorithms.md)
