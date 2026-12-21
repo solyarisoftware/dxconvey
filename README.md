@@ -1,29 +1,33 @@
 # dxconvey
 
-**Analyse Yamaha DX7 and DX7II patches. Convert DX7II voices to DX7 when you need to.**
+**Explore Yamaha DX7 and DX7II patches. Convert DX7II voices to DX7 and see what changes.**
 
-> [!WARNING]
-> **COMING SOON — there is no source code in this repository yet**
+> [!NOTE]
+> **dxconvey 0.1 is coming soon. The first public release is confirmed for 31 December 2026 at the latest.**
 >
-> The tool is being written. The code lands here with the **first public release,
-> by December 2026**.
->
-> Until then this page is the project: what the tool is for, the shape of its command
-> line, and the real output of every verb. The runs below are not a mock-up and not a
-> picture: they are the tool, reading a bank you can download from the link further
-> down.
+> The source code will be available here with the release. The examples below
+> show the tool in development. [See what 0.1 will include](#status-and-release).
 
-## What the project is
+## What can you learn from a patch?
 
-A patch file stores the settings that make a sound, not the sound itself. `dxconvey`
-turns those settings into a readable report: how a patch is built, how it responds
-when you play, and what the file cannot tell you. You can use it without converting
-anything.
+A SysEx file stores settings, not audio. `dxconvey` turns those settings into
+reports and diagrams you can read without decoding the bytes yourself.
 
-It reads DX7-format single voices and banks, and goes further into DX7II All Data
-dumps to show how performances use their voices and what settings they add. The
-shared six-operator voice structure also connects the TX802 to this family; that
-does not imply support for complete TX802 system dumps.
+Why does a note grow brighter when you play harder? A [voice report](#a-voice-in-full)
+shows which operators respond to velocity. The [envelope diagrams](#the-envelopes-of-that-voice-drawn)
+show how their levels change as you hold and release a key.
+
+**[DX7II only]** A [performance report](#a-performance-drawn) shows which voices
+play together in dual mode or where the keyboard divides in split mode.
+
+You can explore a dump without changing it. If you want to use a DX7II voice
+on a DX7, `show portability` previews what changes before you export anything.
+`convert` writes DX7 voice files and a loss register explaining what was adapted,
+what needs separate setup and what the DX7 cannot reproduce. The report compares
+settings, not recordings.
+
+The shared six-operator voice structure also connects the TX802 to this family;
+that does not imply support for complete TX802 system dumps.
 
 The project began as a DX7II-to-DX7 converter. Decoding the dumps led to a more
 useful first question: *what makes this patch behave the way it does?* Start with
@@ -1042,14 +1046,24 @@ information, see the [DX7 collection page](https://solyaris.altervista.org/dx7.h
 
 ## Status and release
 
-This repository is a **coming soon**: it describes the project and shows what the
-tool prints, and it holds no code yet. The source code lands with the **first public
-release, by December 2026**. The sample
-package linked above is an earlier conversion example, not a source code release.
+**Version 0.1 will be released by 31 December 2026.** The first public release
+will include the source code, a command-line tool and a getting-started guide.
 
-The first release covers DX7 and DX7II patch analysis, instrument reference sheets,
-DX7 export with a loss register, and setup recipes for Dexed and OPS7. The
-natural-language interface named `converse` is a later goal, not part of it.
+- **Explore DX7 and DX7II patches.** Inspect a dump, read individual voice reports
+  and see how a DX7II performance uses its voices in single, dual or split mode.
+- **Look up how the instruments work.** Use reference sheets and diagrams to follow
+  operator routing, envelopes and keyboard scaling without loading a patch.
+- **Export DX7 voices.** Preview what changes, then export banks, individual voices,
+  the voices used by a performance or a complete package. The loss register explains
+  adaptations, settings to configure separately and what cannot be carried over.
+
+**Experimental:** `recipe` provides written setup instructions for Dexed and OPS7.
+Whether these instructions will ship with 0.1 is still undecided. The tool does not
+run the plugins or verify that the result sounds identical to the original.
+
+The sample package linked above is an earlier conversion example, not a source
+code release. The natural-language interface `converse` and the ideas under
+[What comes next](#what-comes-next) are outside the scope of 0.1.
 
 The public repository is licensed under [MIT](LICENSE). That license applies to
 the project software, not to separately published sound files.
