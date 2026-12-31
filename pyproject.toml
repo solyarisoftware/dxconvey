@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dxconvey"
+dynamic = ["version"]
+description = "Read and report Yamaha DX7II SysEx dumps (voices, performances, supplements)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Giorgio Robino" }]
+keywords = ["dx7", "dx7ii", "sysex", "yamaha", "fm", "midi"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: MIDI",
+]
+dependencies = []
+
+[project.scripts]
+dxconvey = "dxconvey.cli:main"
+
+[tool.setuptools]
+packages = ["dxconvey", "dxconvey.figures"]
+
+[tool.setuptools.dynamic]
+version = { attr = "dxconvey.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
